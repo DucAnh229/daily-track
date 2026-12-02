@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ResetDopamine — Cai nghiện Dopamine nhanh &amp; Đếm ngày không Goon</title>
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-dot"></div>
+        <div>
+          <h1>ResetDopamine</h1>
+          <p class="subtitle">Đồng bộ riêng tư &bull; Bảo mật theo tài khoản &bull; Tái thiết lập sự tập trung</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <div id="auth-box" class="auth-box">
+          <span id="auth-user" class="muted hidden"></span>
+          <button id="btn-login" class="btn-secondary btn-sm" type="button">🔑 Đăng nhập Google</button>
+          <button id="btn-logout" class="btn-ghost btn-sm hidden" type="button">Đăng xuất</button>
+        </div>
+        <button id="btn-panic" class="btn-panic" type="button">
+          <span>🛡️ KHẨN CẤP: ĐANG THÈM</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Personal Why Banner -->
+    <section class="why-banner">
+      <div class="why-content">
+        <span class="why-label">LÝ DO TÔI BẮT ĐẦU</span>
+        <p id="why-text" class="why-text"></p>
+      </div>
+      <button id="btn-edit-why" class="btn-ghost btn-sm" type="button">Chỉnh sửa</button>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="dashboard" type="button">🔥 Đếm ngày &amp; Tổng quan</button>
+      <button class="tab" data-tab="focus" type="button">🎧 Tập trung &amp; Dopamine sạch</button>
+      <button class="tab" data-tab="journal" type="button">📓 Nhật ký &amp; Thống kê</button>
+    </nav>
+
+    <!-- TAB 1: DASHBOARD -->
+    <main id="tab-dashboard" class="tab-panel active">
+      <div class="grid-2">
+        <!-- No-Goon Counter Card -->
+        <article class="card card-primary">
+          <div class="card-header">
+            <div>
+              <span class="badge badge-emerald">MỤC TIÊU CHÍNH</span>
+              <h2>Đếm ngày không Goon (No-Goon)</h2>
+            </div>
+            <button id="btn-adjust-nogoon" class="btn-ghost btn-sm" type="button" title="Đặt lại thời gian bắt đầu">
+              ⏱️ Chỉnh ngày
+            </button>
+          </div>
+
+          <div class="streak-display">
+            <div class="streak-main">
+              <span id="nogoon-days" class="big-num">0</span>
+              <span class="big-unit">ngày</span>
+            </div>
+            <div id="nogoon-hms" class="hms-sub">00 giờ : 00 phút : 00 giây</div>
+          </div>
+
+          <!-- Rank & Milestone Progress -->
+          <div class="milestone-box">
+            <div class="milestone-top">
+              <span id="nogoon-rank" class="rank-pill">Cấp độ: Khởi đầu</span>
+              <span id="nogoon-next-label" class="muted">Mục tiêu tiếp: 1 ngày</span>
+            </div>
+            <div class="progress-track">
+              <div id="nogoon-progress" class="progress-fill" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="stats-row">
+            <div class="stat-mini">
+              <span class="stat-label">Kỷ lục tốt nhất</span>
+              <strong id="nogoon-best">0 ngày</strong>
+            </div>
+            <div class="stat-mini">
+              <span class="stat-label">Cơn thèm đã thắng</span>
+              <strong id="nogoon-urges">0 lần</strong>
+            </div>
+          </div>
+
+          <div class="card-actions">
+            <button id="btn-nogoon-urge" class="btn-secondary" type="button">
+              💪 Vừa thắng 1 cơn thèm (+1)
+            </button>
+            <button id="btn-nogoon-reset" class="btn-danger-outline" type="button">
+              ↺ Tái phạm (Reset)
+            </button>
+          </div>
+        </article>
+
+        <!-- Today's Productivity Overview Card -->
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <span class="badge badge-amber">TẤN CÔNG • NĂNG SUẤT</span>
+              <h2>Năng suất hôm nay</h2>
+            </div>
+          </div>
+
+          <div class="streak-display">
+            <div class="streak-main">
+              <span id="prod-focus-mins" class="big-num amber-text">0</span>
+              <span class="big-unit">phút</span>
+            </div>
+            <div id="prod-focus-sub" class="hms-sub">0 phiên Deep Focus hôm nay</div>
+          </div>
+
+          <div class="milestone-box">
+            <div class="milestone-top">
+              <span class="rank-pill amber-pill">Mục tiêu Deep Focus/ngày</span>
+              <span id="prod-goal-label" class="muted">0 / 90 phút (0%)</span>
+            </div>
+            <div class="progress-track">
+              <div id="prod-progress" class="progress-fill" style="width: 0%"></div>
+            </div>
+            <div class="goal-inline">
+              <span>Mục tiêu tập trung/ngày:</span>
+              <select id="prod-goal-select" class="select-inline">
+                <option value="30">30 phút</option>
+                <option value="60">60 phút (1 giờ)</option>
+                <option value="90">90 phút (1.5 giờ)</option>
+                <option value="120">120 phút (2 giờ)</option>
+                <option value="180">180 phút (3 giờ)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="stats-row">
+            <div class="stat-mini">
+              <span class="stat-label">Dopamine lành mạnh</span>
+              <strong id="prod-healthy-count">0 lần</strong>
+            </div>
+            <div class="stat-mini">
+              <span class="stat-label">Tổng phiên Deep Focus</span>
+              <strong id="prod-total-sessions">0 phiên</strong>
+            </div>
+          </div>
+
+          <div class="card-actions">
+            <button id="btn-go-focus" class="btn-secondary" type="button">
+              🎯 Bắt đầu Deep Focus
+            </button>
+          </div>
+        </article>
+      </div>
+
+      <!-- Milestone Roadmap -->
+      <section class="card">
+        <h3>🗺️ Lộ trình hồi phục thụ thể Dopamine (No-Goon Milestones)</h3>
+        <div id="milestones-grid" class="milestones-grid"></div>
+      </section>
+    </main>
+
+    <!-- TAB 2: FOCUS & HEALTHY DOPAMINE -->
+    <main id="tab-focus" class="tab-panel">
+      <div class="grid-2">
+        <!-- Deep Focus Timer -->
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <span class="badge badge-emerald">SỬA CHỮA ATTENTION SPAN</span>
+              <h2>Đồng hồ Tập trung Sâu</h2>
+            </div>
+          </div>
+          <p class="muted">Rèn lại khả năng tập trung một việc duy nhất không chạm điện thoại.</p>
+
+          <div class="timer-circle">
+            <div id="focus-display" class="timer-readout">25:00</div>
+            <div id="focus-status" class="muted">Sẵn sàng</div>
+          </div>
+
+          <div class="preset-row">
+            <button class="btn-chip active" data-mins="25" type="button">25 phút</button>
+            <button class="btn-chip" data-mins="45" type="button">45 phút</button>
+            <button class="btn-chip" data-mins="60" type="button">60 phút</button>
+            <button class="btn-chip" data-mins="10" type="button">10 phút</button>
+          </div>
+
+          <div class="card-actions">
+            <button id="btn-focus-toggle" class="btn-primary" type="button">▶ Bắt đầu tập trung</button>
+            <button id="btn-focus-reset" class="btn-ghost" type="button">Đặt lại</button>
+          </div>
+
+          <div class="noise-box">
+            <div class="noise-header">
+              <span>🌊 Âm thanh nền chống xao nhãng (Offline)</span>
+              <span id="noise-state" class="muted">Tắt</span>
+            </div>
+            <div class="preset-row">
+              <button class="btn-chip noise-btn active" data-noise="off" type="button">Tắt</button>
+              <button class="btn-chip noise-btn" data-noise="brown" type="button">Brown Noise (Trầm ấm)</button>
+              <button class="btn-chip noise-btn" data-noise="white" type="button">White Noise</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Healthy Dopamine Menu -->
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <span class="badge badge-amber">THAY THẾ THÓI QUEN</span>
+              <h2>Thực đơn Dopamine Lành Mạnh</h2>
+            </div>
+            <span class="rank-pill">Tổng: <strong id="healthy-total">0</strong> lần</span>
+          </div>
+          <p class="muted">Mỗi khi chán hoặc muốn tìm kích thích nhanh, hãy chọn 1 việc dưới đây và bấm hoàn thành:</p>
+          <div id="healthy-list" class="healthy-list"></div>
+        </article>
+      </div>
+    </main>
+
+    <!-- TAB 3: JOURNAL & ANALYTICS -->
+    <main id="tab-journal" class="tab-panel">
+      <div class="grid-2">
+        <!-- Daily Check-in Form -->
+        <article class="card">
+          <h2>📝 Check-in hàng ngày</h2>
+          <p class="muted">Ghi lại trạng thái để nhận diện quy luật cơn thèm của bản thân.</p>
+          <form id="checkin-form" class="form-stack">
+            <label>
+              Tâm trạng hôm nay (1 = Tệ, 5 = Rất tốt):
+              <input id="ci-mood" type="range" min="1" max="5" value="3" />
+              <span id="ci-mood-val" class="range-val">3 / 5</span>
+            </label>
+            <label>
+              Mức độ thèm Dopamine / Goon (1 = Bình tĩnh, 5 = Rất mạnh):
+              <input id="ci-urge" type="range" min="1" max="5" value="2" />
+              <span id="ci-urge-val" class="range-val">2 / 5</span>
+            </label>
+            <label>
+              Trigger gặp phải hôm nay (nếu có):
+              <select id="ci-trigger">
+                <option value="Không có">Không có — Ngày yên bình</option>
+                <option value="Buồn chán / Rảnh rỗi">Buồn chán / Rảnh rỗi</option>
+                <option value="Stress / Áp lực">Stress / Áp lực công việc, học tập</option>
+                <option value="Khuya muộn / Thiếu ngủ">Khuya muộn / Ở một mình trên giường</option>
+                <option value="Lướt MXH thấy nội dung gợi cảm">Lướt MXH thấy nội dung gợi cảm</option>
+                <option value="Cô đơn / Tụt mood">Cô đơn / Tụt cảm xúc</option>
+              </select>
+            </label>
+            <label>
+              Ghi chú ngắn:
+              <textarea id="ci-note" rows="3" placeholder="Hôm nay mình đã làm tốt điều gì? Hoặc rút kinh nghiệm gì?"></textarea>
+            </label>
+            <button class="btn-primary" type="submit">💾 Lưu Check-in hôm nay</button>
+          </form>
+        </article>
+
+        <!-- 30-day Heatmap & Summary -->
+        <article class="card">
+          <h2>📅 Bản đồ 30 ngày gần nhất</h2>
+          <p class="muted">Xanh: Check-in sạch &bull; Đỏ: Có tái phạm &bull; Xám: Chưa ghi nhận</p>
+          <div id="heatmap-grid" class="heatmap-grid"></div>
+          <div class="stats-row" style="margin-top: 1rem;">
+            <div class="stat-mini">
+              <span class="stat-label">Phiên tập trung</span>
+              <strong id="stat-focus-count">0 phiên</strong>
+            </div>
+            <div class="stat-mini">
+              <span class="stat-label">Tổng số lần Check-in</span>
+              <strong id="stat-checkin-count">0 lần</strong>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Recent Check-ins & Relapse Log -->
+      <div class="grid-2">
+        <article class="card">
+          <h3>📖 Nhật ký Check-in gần đây</h3>
+          <div id="checkin-list" class="log-list"></div>
+        </article>
+        <article class="card">
+          <h3>⚠️ Lịch sử tái phạm &amp; Bài học</h3>
+          <div id="relapse-list" class="log-list"></div>
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <!-- PANIC / URGE SURFING OVERLAY -->
+  <div id="panic-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card panic-card">
+      <button id="btn-close-panic" class="modal-close" type="button">&times;</button>
+      <span class="badge badge-coral">CHẾ ĐỘ VƯỢT CƠN THÈM (URGE SURFING)</span>
+      <h2>Dừng lại. Hít thở. Cơn thèm chỉ là sóng tạm thời.</h2>
+      <p id="panic-why-reminder" class="panic-why"></p>
+
+      <div class="breathing-container">
+        <div id="breath-circle" class="breath-circle">
+          <span id="breath-phase">Hít vào</span>
+          <span id="breath-sec" class="breath-sec">4</span>
+        </div>
+      </div>
+
+      <div class="urge-wave-box">
+        <span>Đếm ngược sóng thèm 90 giây:</span>
+        <strong id="urge-90-timer">01:30</strong>
+      </div>
+
+      <p class="muted">Mỗi lần bạn không đầu hàng, đường dẫn truyền thần kinh cũ sẽ yếu đi một chút.</p>
+
+      <div class="card-actions">
+        <button id="btn-panic-survived" class="btn-primary" type="button">
+          ✅ Tôi đã bình tĩnh &amp; Vượt qua (+1 Thắng lợi)
+        </button>
+        <button id="btn-panic-close-2" class="btn-ghost" type="button">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESET / RELAPSE MODAL -->
+  <div id="reset-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <button id="btn-close-reset" class="modal-close" type="button">&times;</button>
+      <h2 id="reset-modal-title">Ghi nhận tái phạm &amp; Bắt đầu lại</h2>
+      <p class="muted">Đừng tự trách bản thân. Hãy ghi lại nguyên nhân để lần sau phòng tránh tốt hơn.</p>
+      <form id="reset-form" class="form-stack">
+        <input type="hidden" id="reset-type" value="no_goon" />
+        <label>
+          Nguyên nhân / Trigger chính:
+          <select id="reset-trigger">
+            <option value="Lướt MXH thấy nội dung kích thích">Lướt MXH thấy nội dung kích thích</option>
+            <option value="Buồn chán / Không có việc làm">Buồn chán / Không có việc làm</option>
+            <option value="Stress / Mệt mỏi">Stress / Mệt mỏi</option>
+            <option value="Khuya muộn / Ở một mình">Khuya muộn / Ở một mình</option>
+            <option value="Thói quen vô thức">Thói quen vô thức</option>
+          </select>
+        </label>
+        <label>
+          Bài học rút ra cho lần sau:
+          <textarea id="reset-note" rows="2" placeholder="Ví dụ: Không mang điện thoại lên giường sau 23h..."></textarea>
+        </label>
+        <div class="card-actions">
+          <button class="btn-danger" type="submit">Xác nhận Reset về 0</button>
+          <button id="btn-cancel-reset" class="btn-ghost" type="button">Hủy</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADJUST START DATE MODAL -->
+  <div id="adjust-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <button id="btn-close-adjust" class="modal-close" type="button">&times;</button>
+      <h2 id="adjust-modal-title">Chỉnh thời gian bắt đầu chuỗi</h2>
+      <form id="adjust-form" class="form-stack">
+        <input type="hidden" id="adjust-type" value="no_goon" />
+        <label>
+          Ngày &amp; giờ bắt đầu:
+          <input id="adjust-datetime" type="datetime-local" required />
+        </label>
+        <div class="card-actions">
+          <button class="btn-primary" type="submit">Lưu thời gian</button>
+          <button id="btn-cancel-adjust" class="btn-ghost" type="button">Hủy</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- EDIT WHY MODAL -->
+  <div id="why-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <button id="btn-close-why" class="modal-close" type="button">&times;</button>
+      <h2>Lý do bạn muốn cai Dopamine nhanh &amp; Goon</h2>
+      <form id="why-form" class="form-stack">
+        <textarea id="why-input" rows="3" required></textarea>
+        <div class="card-actions">
+          <button class="btn-primary" type="submit">Lưu lý do</button>
+          <button id="btn-cancel-why" class="btn-ghost" type="button">Hủy</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
