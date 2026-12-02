@@ -1,0 +1,9 @@
+# Ignore everything
+*
+
+# Allow only specific files
+!.gitignore
+!app.js
+!index.html
+!styles.css
+!README.md
