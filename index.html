@@ -45,8 +45,9 @@
 
     <!-- Navigation Tabs -->
     <nav class="tabs" role="tablist">
-      <button class="tab active" data-tab="dashboard" type="button">🔥 Đếm ngày &amp; Tổng quan</button>
-      <button class="tab" data-tab="focus" type="button">🎧 Tập trung &amp; Dopamine sạch</button>
+      <button class="tab active" data-tab="dashboard" type="button">🔥 Tổng quan</button>
+      <button class="tab" data-tab="focus" type="button">🎯 Tập trung sâu</button>
+      <button class="tab" data-tab="tasks" type="button">📋 Việc ưu tiên</button>
       <button class="tab" data-tab="journal" type="button">📓 Nhật ký &amp; Thống kê</button>
     </nav>
 
@@ -144,8 +145,8 @@
 
           <div class="stats-row">
             <div class="stat-mini">
-              <span class="stat-label">Dopamine lành mạnh</span>
-              <strong id="prod-healthy-count">0 lần</strong>
+              <span class="stat-label">Việc ưu tiên hôm nay</span>
+              <strong id="prod-tasks-done">0 / 0 việc</strong>
             </div>
             <div class="stat-mini">
               <span class="stat-label">Tổng phiên Deep Focus</span>
@@ -157,9 +158,26 @@
             <button id="btn-go-focus" class="btn-secondary" type="button">
               🎯 Bắt đầu Deep Focus
             </button>
+            <button id="btn-go-tasks" class="btn-ghost" type="button">
+              📋 Xếp việc ưu tiên
+            </button>
           </div>
         </article>
       </div>
+
+      <!-- Top 3 Today's Priorities -->
+      <section id="dashboard-top-tasks-card" class="card">
+        <div class="card-header">
+          <div>
+            <span class="badge badge-emerald">ƯU TIÊN HÀNG ĐẦU</span>
+            <h2>Top 3 việc cần làm hôm nay</h2>
+          </div>
+          <button id="btn-manage-tasks" class="btn-ghost btn-sm" type="button">
+            Quản lý toàn bộ &rarr;
+          </button>
+        </div>
+        <div id="dashboard-top-tasks" class="top-tasks-list"></div>
+      </section>
 
       <!-- Milestone Roadmap -->
       <section class="card">
@@ -168,33 +186,55 @@
       </section>
     </main>
 
-    <!-- TAB 2: FOCUS & HEALTHY DOPAMINE -->
+    <!-- TAB 2: DEEP FOCUS & DISTRACTION PARKING LOT -->
     <main id="tab-focus" class="tab-panel">
-      <div class="grid-2">
-        <!-- Deep Focus Timer -->
+      <div class="grid-focus">
+        <!-- Deep Focus Timer + Session Intention -->
         <article class="card">
           <div class="card-header">
             <div>
-              <span class="badge badge-emerald">SỬA CHỮA ATTENTION SPAN</span>
+              <span class="badge badge-emerald">IMPLEMENTATION INTENTIONS &bull; GOLLWITZER (1999)</span>
               <h2>Đồng hồ Tập trung Sâu</h2>
             </div>
           </div>
-          <p class="muted">Rèn lại khả năng tập trung một việc duy nhất không chạm điện thoại.</p>
+          <p class="muted">Định nghĩa và khóa 1 mục tiêu cụ thể trước khi bấm giờ để tăng tỷ lệ hoàn thành.</p>
 
-          <div class="timer-circle">
+          <!-- Session Intention Box -->
+          <div class="intention-box">
+            <div id="intention-edit-wrap">
+              <label class="intention-label" for="focus-intention-input">
+                🔒 Khóa 1 mục tiêu duy nhất cho phiên này:
+              </label>
+              <input
+                id="focus-intention-input"
+                class="text-input"
+                type="text"
+                maxlength="140"
+                placeholder="Ví dụ: Hoàn thành phần 1 báo cáo trong 25 phút..."
+              />
+              <div id="intention-quick-picks" class="intention-quick-picks"></div>
+            </div>
+            <div id="intention-locked-wrap" class="intention-locked hidden">
+              <span class="badge badge-emerald">🔒 ĐANG KHÓA MỤC TIÊU</span>
+              <strong id="focus-intention-locked-text" class="intention-locked-text"></strong>
+            </div>
+          </div>
+
+          <div id="focus-timer-circle" class="timer-circle">
             <div id="focus-display" class="timer-readout">25:00</div>
             <div id="focus-status" class="muted">Sẵn sàng</div>
           </div>
 
           <div class="preset-row">
+            <button class="btn-chip" data-mins="10" type="button">10 phút</button>
             <button class="btn-chip active" data-mins="25" type="button">25 phút</button>
             <button class="btn-chip" data-mins="45" type="button">45 phút</button>
             <button class="btn-chip" data-mins="60" type="button">60 phút</button>
-            <button class="btn-chip" data-mins="10" type="button">10 phút</button>
           </div>
 
           <div class="card-actions">
             <button id="btn-focus-toggle" class="btn-primary" type="button">▶ Bắt đầu tập trung</button>
+            <button id="btn-focus-finish-early" class="btn-secondary hidden" type="button">✓ Xong sớm</button>
             <button id="btn-focus-reset" class="btn-ghost" type="button">Đặt lại</button>
           </div>
 
@@ -211,22 +251,105 @@
           </div>
         </article>
 
-        <!-- Healthy Dopamine Menu -->
+        <!-- Distraction Parking Lot -->
         <article class="card">
           <div class="card-header">
             <div>
-              <span class="badge badge-amber">THAY THẾ THÓI QUEN</span>
-              <h2>Thực đơn Dopamine Lành Mạnh</h2>
+              <span class="badge badge-amber">COGNITIVE OFFLOADING &bull; HIỆU ỨNG ZEIGARNIK</span>
+              <h2>Bãi đậu xao nhãng</h2>
             </div>
-            <span class="rank-pill">Tổng: <strong id="healthy-total">0</strong> lần</span>
+            <span class="rank-pill amber-pill"><strong id="parking-pending-count">0</strong> chờ xử lý</span>
           </div>
-          <p class="muted">Mỗi khi chán hoặc muốn tìm kích thích nhanh, hãy chọn 1 việc dưới đây và bấm hoàn thành:</p>
-          <div id="healthy-list" class="healthy-list"></div>
+          <p class="muted">
+            Ý nghĩ bất chợt nảy ra khi đang tập trung? Đậu nhanh vào đây để giải phóng bộ nhớ tạm, xử lý sau khi hết giờ.
+          </p>
+
+          <form id="parking-form" class="parking-form">
+            <input
+              id="parking-input"
+              class="text-input"
+              type="text"
+              maxlength="160"
+              placeholder="VD: Check tin nhắn, tìm mua đồ... (Enter để đậu)"
+              required
+            />
+            <button class="btn-primary" type="submit">+ Đậu lại</button>
+          </form>
+
+          <div id="parking-list" class="parking-list"></div>
+
+          <div class="parking-footer">
+            <button id="btn-parking-clear-done" class="btn-ghost btn-sm" type="button">
+              Dọn mục đã xử lý
+            </button>
+          </div>
         </article>
       </div>
+
+      <!-- Today's Session Log -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <span class="badge badge-emerald">NHẬT KÝ PHIÊN HÔM NAY</span>
+            <h2>Các phiên Deep Focus đã hoàn thành</h2>
+          </div>
+          <span id="today-sessions-summary" class="rank-pill">0 phiên &bull; 0 phút</span>
+        </div>
+        <div id="today-sessions-list" class="session-log-list"></div>
+      </section>
     </main>
 
-    <!-- TAB 3: JOURNAL & ANALYTICS -->
+    <!-- TAB 3: PRIORITY TASKS (DAY / WEEK) -->
+    <main id="tab-tasks" class="tab-panel">
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <span class="badge badge-emerald">XẾP HẠNG &amp; ƯU TIÊN</span>
+            <h2>Công việc cần làm</h2>
+          </div>
+          <span id="tasks-summary" class="rank-pill">0 / 0 hoàn thành</span>
+        </div>
+
+        <div class="scope-bar">
+          <div class="scope-tabs" role="tablist">
+            <button class="scope-btn active" data-scope="day" type="button">
+              📅 Hôm nay (<span id="count-scope-day">0</span>)
+            </button>
+            <button class="scope-btn" data-scope="week" type="button">
+              🗓️ Trong tuần (<span id="count-scope-week">0</span>)
+            </button>
+          </div>
+          <button id="btn-tasks-clear-done" class="btn-ghost btn-sm" type="button">
+            Dọn việc đã xong
+          </button>
+        </div>
+
+        <form id="task-form" class="task-add-row">
+          <input
+            id="task-input"
+            class="text-input"
+            type="text"
+            maxlength="160"
+            placeholder="Nhập công việc mới... (Enter để thêm)"
+            required
+          />
+          <select id="task-priority" class="select-input">
+            <option value="high">🔴 Ưu tiên cao</option>
+            <option value="medium" selected>🟡 Trung bình</option>
+            <option value="low">🟢 Thấp</option>
+          </select>
+          <button class="btn-primary" type="submit">+ Thêm việc</button>
+        </form>
+
+        <p class="muted task-hint">
+          💡 Kéo thả biểu tượng ⋮⋮ (hoặc dùng nút ↑ ↓) để sắp xếp thứ tự ưu tiên. Top 3 việc đầu tiên sẽ được làm nổi bật.
+        </p>
+
+        <div id="task-list" class="task-list"></div>
+      </section>
+    </main>
+
+    <!-- TAB 4: JOURNAL & ANALYTICS -->
     <main id="tab-journal" class="tab-panel">
       <div class="grid-2">
         <!-- Daily Check-in Form -->
@@ -276,6 +399,14 @@
             <div class="stat-mini">
               <span class="stat-label">Tổng số lần Check-in</span>
               <strong id="stat-checkin-count">0 lần</strong>
+            </div>
+            <div class="stat-mini">
+              <span class="stat-label">Xao nhãng đã đậu</span>
+              <strong id="stat-parking-count">0 mục</strong>
+            </div>
+            <div class="stat-mini">
+              <span class="stat-label">Việc đã hoàn thành</span>
+              <strong id="stat-tasks-done-count">0 việc</strong>
             </div>
           </div>
         </article>
